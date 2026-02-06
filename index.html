@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WARZONE FURY - Battle Royale FPS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="screen active">
+        <div class="menu-bg"></div>
+        <div class="menu-content">
+            <div class="game-logo">
+                <h1 class="logo-text">WARZONE<span class="logo-accent">FURY</span></h1>
+                <p class="logo-sub">TACTICAL WARFARE</p>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn primary" id="btn-play">
+                    <span class="btn-icon">&#9654;</span> DEPLOY NOW
+                </button>
+                <button class="menu-btn" id="btn-loadout">
+                    <span class="btn-icon">&#9881;</span> LOADOUT
+                </button>
+                <button class="menu-btn" id="btn-settings">
+                    <span class="btn-icon">&#9881;</span> SETTINGS
+                </button>
+            </div>
+            <div class="menu-footer">
+                <p>WASD - Move | MOUSE - Aim | LMB - Shoot | R - Reload | SPACE - Jump | SHIFT - Sprint | C - Crouch | 1-4 - Weapons | B - Build | T - Emote | TAB - Scoreboard</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADOUT SCREEN -->
+    <div id="loadout-screen" class="screen">
+        <div class="loadout-content">
+            <h2>LOADOUT SELECT</h2>
+            <div class="loadout-grid">
+                <div class="loadout-card selected" data-loadout="assault">
+                    <div class="card-icon">&#x1F52B;</div>
+                    <h3>ASSAULT</h3>
+                    <p>AR + SMG + Frag</p>
+                </div>
+                <div class="loadout-card" data-loadout="sniper">
+                    <div class="card-icon">&#x1F3AF;</div>
+                    <h3>MARKSMAN</h3>
+                    <p>Sniper + Pistol + Smoke</p>
+                </div>
+                <div class="loadout-card" data-loadout="rusher">
+                    <div class="card-icon">&#x26A1;</div>
+                    <h3>RUSHER</h3>
+                    <p>Shotgun + SMG + Flash</p>
+                </div>
+                <div class="loadout-card" data-loadout="engineer">
+                    <div class="card-icon">&#x1F527;</div>
+                    <h3>ENGINEER</h3>
+                    <p>LMG + Pistol + C4</p>
+                </div>
+            </div>
+            <button class="menu-btn primary" id="btn-loadout-back">BACK</button>
+        </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen">
+        <div class="settings-content">
+            <h2>SETTINGS</h2>
+            <div class="setting-row">
+                <label>Mouse Sensitivity</label>
+                <input type="range" id="sensitivity" min="1" max="20" value="5">
+                <span id="sens-value">5</span>
+            </div>
+            <div class="setting-row">
+                <label>Master Volume</label>
+                <input type="range" id="volume" min="0" max="100" value="70">
+                <span id="vol-value">70</span>
+            </div>
+            <div class="setting-row">
+                <label>FOV</label>
+                <input type="range" id="fov" min="60" max="120" value="90">
+                <span id="fov-value">90</span>
+            </div>
+            <div class="setting-row">
+                <label>Graphics Quality</label>
+                <select id="graphics">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label>Crosshair Color</label>
+                <select id="crosshair-color">
+                    <option value="#00ff00">Green</option>
+                    <option value="#ff0000">Red</option>
+                    <option value="#ffffff">White</option>
+                    <option value="#00ffff">Cyan</option>
+                    <option value="#ffff00">Yellow</option>
+                </select>
+            </div>
+            <button class="menu-btn primary" id="btn-settings-back">BACK</button>
+        </div>
+    </div>
+
+    <!-- GAME CANVAS -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- GAME HUD -->
+    <div id="game-hud" class="hud hidden">
+        <!-- Crosshair -->
+        <div id="crosshair">
+            <div class="ch-line ch-top"></div>
+            <div class="ch-line ch-right"></div>
+            <div class="ch-line ch-bottom"></div>
+            <div class="ch-line ch-left"></div>
+            <div class="ch-dot"></div>
+        </div>
+
+        <!-- Hitmarker -->
+        <div id="hitmarker" class="hidden">
+            <div class="hm-line hm-1"></div>
+            <div class="hm-line hm-2"></div>
+            <div class="hm-line hm-3"></div>
+            <div class="hm-line hm-4"></div>
+        </div>
+
+        <!-- Health Bar -->
+        <div id="health-bar">
+            <div class="hud-panel">
+                <div class="health-icon">+</div>
+                <div class="bar-container">
+                    <div class="bar-fill health-fill" id="health-fill"></div>
+                </div>
+                <span id="health-text">100</span>
+            </div>
+        </div>
+
+        <!-- Shield Bar -->
+        <div id="shield-bar">
+            <div class="hud-panel">
+                <div class="shield-icon">&#x1F6E1;</div>
+                <div class="bar-container">
+                    <div class="bar-fill shield-fill" id="shield-fill"></div>
+                </div>
+                <span id="shield-text">100</span>
+            </div>
+        </div>
+
+        <!-- Ammo Counter -->
+        <div id="ammo-counter">
+            <div class="hud-panel">
+                <span id="ammo-current">30</span>
+                <span class="ammo-sep">/</span>
+                <span id="ammo-reserve">120</span>
+                <div id="weapon-name">M4 ASSAULT</div>
+            </div>
+        </div>
+
+        <!-- Weapon Slots -->
+        <div id="weapon-slots">
+            <div class="weapon-slot active" data-slot="1">
+                <span class="slot-num">1</span>
+                <span class="slot-name">M4A1</span>
+            </div>
+            <div class="weapon-slot" data-slot="2">
+                <span class="slot-num">2</span>
+                <span class="slot-name">MP5</span>
+            </div>
+            <div class="weapon-slot" data-slot="3">
+                <span class="slot-num">3</span>
+                <span class="slot-name">KNIFE</span>
+            </div>
+            <div class="weapon-slot" data-slot="4">
+                <span class="slot-num">4</span>
+                <span class="slot-name">FRAG</span>
+            </div>
+        </div>
+
+        <!-- Kill Feed -->
+        <div id="kill-feed"></div>
+
+        <!-- Kill Streak -->
+        <div id="kill-streak" class="hidden">
+            <div class="streak-text"></div>
+        </div>
+
+        <!-- Minimap -->
+        <div id="minimap">
+            <canvas id="minimap-canvas" width="180" height="180"></canvas>
+        </div>
+
+        <!-- Score -->
+        <div id="score-display">
+            <div class="hud-panel">
+                <span class="score-label">SCORE</span>
+                <span id="score-value">0</span>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <div id="timer-display">
+            <div class="hud-panel">
+                <span id="timer-value">10:00</span>
+            </div>
+        </div>
+
+        <!-- Kill Count -->
+        <div id="kill-display">
+            <div class="hud-panel">
+                <span class="kill-icon">&#x1F480;</span>
+                <span id="kill-count">0</span>
+            </div>
+        </div>
+
+        <!-- Damage Indicator -->
+        <div id="damage-indicator">
+            <div class="dmg-dir dmg-top"></div>
+            <div class="dmg-dir dmg-right"></div>
+            <div class="dmg-dir dmg-bottom"></div>
+            <div class="dmg-dir dmg-left"></div>
+        </div>
+
+        <!-- Low Health Vignette -->
+        <div id="low-health-vignette"></div>
+
+        <!-- Scope Overlay -->
+        <div id="scope-overlay" class="hidden">
+            <div class="scope-crosshair"></div>
+        </div>
+
+        <!-- Reload Indicator -->
+        <div id="reload-indicator" class="hidden">
+            <div class="reload-ring">
+                <svg viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="18" class="reload-bg"/>
+                    <circle cx="20" cy="20" r="18" class="reload-progress" id="reload-progress"/>
+                </svg>
+            </div>
+            <span>RELOADING</span>
+        </div>
+
+        <!-- Interaction Prompt -->
+        <div id="interact-prompt" class="hidden">
+            <span class="interact-key">F</span>
+            <span class="interact-text">Pick up weapon</span>
+        </div>
+
+        <!-- Build Mode Indicator -->
+        <div id="build-mode" class="hidden">
+            <div class="build-panel">
+                <span class="build-icon">&#x1F3D7;</span>
+                <span>BUILD MODE</span>
+                <div class="build-options">
+                    <div class="build-opt" data-type="wall">Wall [1]</div>
+                    <div class="build-opt" data-type="ramp">Ramp [2]</div>
+                    <div class="build-opt" data-type="floor">Floor [3]</div>
+                    <div class="build-opt" data-type="roof">Roof [4]</div>
+                </div>
+                <div class="build-materials">
+                    <span>&#x1FAB5; <span id="mat-wood">500</span></span>
+                    <span>&#x1F9F1; <span id="mat-stone">300</span></span>
+                    <span>&#x2699; <span id="mat-metal">200</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emote Wheel -->
+        <div id="emote-wheel" class="hidden">
+            <div class="emote-option" data-emote="dance1" style="--angle: 0deg">&#x1F57A; Dance</div>
+            <div class="emote-option" data-emote="wave" style="--angle: 45deg">&#x1F44B; Wave</div>
+            <div class="emote-option" data-emote="laugh" style="--angle: 90deg">&#x1F602; Laugh</div>
+            <div class="emote-option" data-emote="salute" style="--angle: 135deg">&#x1FAE1; Salute</div>
+            <div class="emote-option" data-emote="flex" style="--angle: 180deg">&#x1F4AA; Flex</div>
+            <div class="emote-option" data-emote="clap" style="--angle: 225deg">&#x1F44F; Clap</div>
+            <div class="emote-option" data-emote="dance2" style="--angle: 270deg">&#x1F483; Boogie</div>
+            <div class="emote-option" data-emote="taunt" style="--angle: 315deg">&#x1F608; Taunt</div>
+        </div>
+
+        <!-- Scoreboard -->
+        <div id="scoreboard" class="hidden">
+            <h2>SCOREBOARD</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Kills</th>
+                        <th>Deaths</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreboard-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Weapon Pickup Notification -->
+        <div id="pickup-notify" class="hidden">
+            <span class="pickup-text"></span>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="game-over" class="screen">
+        <div class="gameover-content">
+            <h1 id="gameover-title">MATCH COMPLETE</h1>
+            <div class="gameover-stats">
+                <div class="stat-item">
+                    <span class="stat-label">KILLS</span>
+                    <span class="stat-value" id="final-kills">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">DEATHS</span>
+                    <span class="stat-value" id="final-deaths">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-value" id="final-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">ACCURACY</span>
+                    <span class="stat-value" id="final-accuracy">0%</span>
+                </div>
+            </div>
+            <div class="gameover-xp">
+                <div class="xp-bar">
+                    <div class="xp-fill" id="xp-fill"></div>
+                </div>
+                <span id="xp-text">+500 XP</span>
+            </div>
+            <button class="menu-btn primary" id="btn-play-again">PLAY AGAIN</button>
+            <button class="menu-btn" id="btn-back-menu">MAIN MENU</button>
+        </div>
+    </div>
+
+    <!-- RESPAWN SCREEN -->
+    <div id="respawn-screen" class="screen">
+        <div class="respawn-content">
+            <h2>YOU WERE ELIMINATED</h2>
+            <p id="killed-by">Eliminated by Bot_Alpha</p>
+            <div class="respawn-timer">Respawning in <span id="respawn-countdown">5</span></div>
+        </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pause-screen" class="screen">
+        <div class="pause-content">
+            <h1>GAME PAUSED</h1>
+            <div class="pause-menu">
+                <button class="menu-btn primary" id="btn-resume">
+                    <span class="btn-icon">&#9654;</span> RESUME
+                </button>
+                <button class="menu-btn" id="btn-pause-settings">
+                    <span class="btn-icon">&#9881;</span> SETTINGS
+                </button>
+                <button class="menu-btn" id="btn-quit">
+                    <span class="btn-icon">&#x2715;</span> QUIT TO MENU
+                </button>
+            </div>
+            <div class="pause-tip">
+                <p>Press ESC to resume</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="screen">
+        <div class="loading-content">
+            <h1 class="logo-text">WARZONE<span class="logo-accent">FURY</span></h1>
+            <div class="loading-bar">
+                <div class="loading-fill" id="loading-fill"></div>
+            </div>
+            <p id="loading-text">Loading assets...</p>
+            <div class="loading-tips">
+                <p id="loading-tip">TIP: Use cover to avoid enemy fire. Peeking from cover gives you the advantage.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/weapons.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/bots.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
